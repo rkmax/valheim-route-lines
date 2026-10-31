@@ -1,0 +1,9 @@
+{
+  "name": "RouteLines",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/rkmax/valheim-route-lines",
+  "description": "Draws route lines on the large map and the minimap, for other mods (like ValheimMCP) to show a sea or land route.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2351"
+  ]
+}
