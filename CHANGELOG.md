@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Route progress: the part you already travelled is drawn dimmer and the metres left show under the minimap, for the route you are closest to. Config `ShowProgress` and `MaxDistance`.
+
 ## 0.1.0
 
 First release.

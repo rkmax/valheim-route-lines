@@ -8,9 +8,14 @@ internal sealed class Route
 {
     public string Name;
     public Vector2[] Points;
+    public float[] Xz;
     public Color Color;
     public string Label;
     public float Length;
+
+    // Set by RouteProgress while the player is near the route: the travelled part and the rest.
+    public Vector2[] Done;
+    public Vector2[] Rest;
 }
 
 /// <summary>
@@ -74,7 +79,7 @@ public static class RouteApi
 
         var route = new Route
         {
-            Name = name, Points = points, Color = c, Label = string.IsNullOrEmpty(label) ? null : label, Length = length
+            Name = name, Points = points, Xz = (float[])xz.Clone(), Color = c, Label = string.IsNullOrEmpty(label) ? null : label, Length = length
         };
         if (index >= 0)
         {

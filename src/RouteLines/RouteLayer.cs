@@ -19,6 +19,9 @@ internal sealed class RouteLayer : MaskableGraphic
     // Consecutive points closer than this many UI pixels are merged when drawing.
     private const float MinStep = 1f;
 
+    // The travelled part of a route keeps this share of its opacity.
+    private const float DimAlpha = 0.35f;
+
     private static readonly Color OutlineColor = new(0f, 0f, 0f, 0.75f);
 
     private static readonly AccessTools.FieldRef<Minimap, GameObject> PinNamePrefab =
@@ -32,10 +35,12 @@ internal sealed class RouteLayer : MaskableGraphic
     private Rect _lastUv;
     private Vector2 _lastSize;
     private int _lastVersion = -1;
+    private int _lastProgress = -1;
     private bool _warnedVerts;
 
     private readonly List<Route> _labelRoutes = new();
     private readonly List<RectTransform> _labels = new();
+    private TMP_Text _progressText;
 
     private static RouteLayer Create(Minimap map, RawImage image, bool large)
     {
@@ -54,6 +59,7 @@ internal sealed class RouteLayer : MaskableGraphic
         layer._image = image;
         layer._large = large;
         layer._labelPrefab = large ? PinNamePrefab(map) : null;
+        if (!large) layer.CreateProgressText(map);
         layer.raycastTarget = false;
         layer.color = Color.white;
         if (large && layer._labelPrefab == null)
@@ -71,6 +77,12 @@ internal sealed class RouteLayer : MaskableGraphic
         {
             _lastVersion = RouteApi.Version;
             if (_large) RebuildLabels();
+            changed = true;
+        }
+        if (RouteProgress.Version != _lastProgress)
+        {
+            _lastProgress = RouteProgress.Version;
+            if (_progressText != null) _progressText.text = RouteProgress.Text;
             changed = true;
         }
         if (uv != _lastUv || size != _lastSize)
@@ -101,19 +113,33 @@ internal sealed class RouteLayer : MaskableGraphic
 
         foreach (var route in RouteApi.Routes)
         {
-            if (outline > 0f)
+            if (route.Done != null)
             {
-                var o = OutlineColor;
-                o.a *= route.Color.a;
-                AddPolyline(vh, route, uv, rect, clip, halfOuter, o);
+                AddRoute(vh, route.Done, route.Color, DimAlpha, uv, rect, clip, half, halfOuter, outline);
+                AddRoute(vh, route.Rest, route.Color, 1f, uv, rect, clip, half, halfOuter, outline);
             }
-            AddPolyline(vh, route, uv, rect, clip, half, route.Color);
+            else
+            {
+                AddRoute(vh, route.Points, route.Color, 1f, uv, rect, clip, half, halfOuter, outline);
+            }
         }
     }
 
-    private void AddPolyline(VertexHelper vh, Route route, Rect uv, Rect rect, Rect clip, float half, Color32 c)
+    private void AddRoute(VertexHelper vh, Vector2[] points, Color color, float alpha, Rect uv, Rect rect, Rect clip,
+        float half, float halfOuter, float outline)
     {
-        var points = route.Points;
+        if (outline > 0f)
+        {
+            var o = OutlineColor;
+            o.a *= color.a * alpha;
+            AddPolyline(vh, points, uv, rect, clip, halfOuter, o);
+        }
+        color.a *= alpha;
+        AddPolyline(vh, points, uv, rect, clip, half, color);
+    }
+
+    private void AddPolyline(VertexHelper vh, Vector2[] points, Rect uv, Rect rect, Rect clip, float half, Color32 c)
+    {
         var prev = ToLocal(points[0], uv, rect);
         for (var i = 1; i < points.Length; i++)
         {
@@ -190,6 +216,28 @@ internal sealed class RouteLayer : MaskableGraphic
             if (t < t1) t1 = t;
         }
         return true;
+    }
+
+    // The metres left sit just under the minimap, in the pin name font.
+    private void CreateProgressText(Minimap map)
+    {
+        var prefab = PinNamePrefab(map);
+        if (prefab == null || map.m_smallRoot == null) return;
+        var go = Instantiate(prefab, map.m_smallRoot.transform);
+        go.name = "RouteProgress";
+        foreach (var g in go.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+        _progressText = go.GetComponentInChildren<TMP_Text>(true);
+        if (_progressText == null)
+        {
+            Destroy(go);
+            return;
+        }
+        _progressText.richText = false;
+        _progressText.text = "";
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = new Vector2(0.5f, 0f);
+        rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, -14f);
     }
 
     private void RebuildLabels()

@@ -2,6 +2,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using UnityEngine;
 
 namespace RouteLines;
 
@@ -17,6 +18,8 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<float> WidthLarge;
     internal static ConfigEntry<float> WidthSmall;
     internal static ConfigEntry<float> Outline;
+    internal static ConfigEntry<bool> ShowProgress;
+    internal static ConfigEntry<float> ProgressDistance;
 
     private void Awake()
     {
@@ -29,10 +32,17 @@ public class Plugin : BaseUnityPlugin
         Outline = Config.Bind("Lines", "Outline", 1.5f,
             new ConfigDescription("Dark border on each side of a line so it reads over any terrain or fog, in UI pixels. 0 turns it off.",
                 new AcceptableValueRange<float>(0f, 6f)));
+        ShowProgress = Config.Bind("Progress", "ShowProgress", true,
+            "Draw the part of a route you already travelled dimmer and show the metres left next to the minimap.");
+        ProgressDistance = Config.Bind("Progress", "MaxDistance", 60f,
+            new ConfigDescription("Progress counts only while you are this close to the route line, in meters.",
+                new AcceptableValueRange<float>(5f, 500f)));
 
         WidthLarge.SettingChanged += (_, _) => RouteApi.Touch();
         WidthSmall.SettingChanged += (_, _) => RouteApi.Touch();
         Outline.SettingChanged += (_, _) => RouteApi.Touch();
+        ShowProgress.SettingChanged += (_, _) => RouteProgress.Reset();
+        ProgressDistance.SettingChanged += (_, _) => RouteProgress.Reset();
 
         if (!MapMath.Bind())
         {
@@ -41,4 +51,6 @@ public class Plugin : BaseUnityPlugin
         }
         new Harmony(Guid).PatchAll();
     }
+
+    private void Update() => RouteProgress.Tick(Time.unscaledTime);
 }

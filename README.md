@@ -19,6 +19,7 @@ Download `RouteLines-<version>.zip` from [Releases](../../releases), then:
 - Lines follow the map when you pan and zoom, and the minimap as you move. They are drawn under pins.
 - Several routes can be on the map at once. Drawing a route with a name that is already there replaces it.
 - A route can have a colour; without one it gets the next of six fixed colours. A route with a label shows it at its first point on the large map.
+- When you walk near a route, the part you already travelled is drawn dimmer, and the metres left to its end show under the minimap (`Route to Plains: 1240 m left`). With several routes it shows the one you are closest to.
 - Routes are not pins: they are not saved with your character and the map's pin tools don't see them. They stay until cleared or until you leave the world.
 
 ## Configuration
@@ -28,6 +29,8 @@ File: `BepInEx/config/rkmax.routelines.cfg`. Default value in parentheses.
 - `WidthLarge` (5): line width on the large map, in UI pixels.
 - `WidthSmall` (3): line width on the minimap, in UI pixels.
 - `Outline` (1.5): dark border on each side of a line, in UI pixels. 0 turns it off.
+- `ShowProgress` (true): dim the travelled part and show the metres left.
+- `MaxDistance` (60): progress counts only while you are this close to the route line, in meters.
 
 ## API
 
@@ -52,6 +55,8 @@ dotnet build src/RouteLines -c Release -p:Deploy=true
 ```
 
 It copies `RouteLines.dll` to `BepInEx/plugins` of the default Steam install, pass `-p:ValheimDir=...` for other path.
+
+Unit tests for the line math: `dotnet test tests/RouteLines.Tests`.
 
 ### Release
 
