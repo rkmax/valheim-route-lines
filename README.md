@@ -2,7 +2,7 @@
 
 Valheim mod that draws route lines on your map: the large map and the minimap. A route is a named list of points, drawn as a line through them in order, so another mod or tool can show you a sea or land route to follow instead of a single pin.
 
-It adds nothing by itself. Routes come from other mods through its API, for example the `draw_route` tool of [ValheimMCP](https://github.com/myrcutio/ValheimMCP).
+It adds nothing by itself. Routes come from other mods through its API, for example the `draw_route` tool of [ValheimMCP](https://github.com/rkmax/valheim-mcp).
 
 ## Install
 
@@ -68,6 +68,10 @@ gh release create v<version> dist/RouteLines-<version>.zip --generate-notes
 ```
 
 `scripts/build_icon.py` draws `package/thunderstore/icon.png`.
+
+## Credits
+
+Original mod. Written from scratch against Valheim's own code; not based on or inspired by another mod.
 
 ## License
 
