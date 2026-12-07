@@ -10,7 +10,7 @@ On its own it draws nothing: another mod sends it the routes, for example the `d
 - Lines follow the map when you pan and zoom, and the minimap as you move. They are drawn under pins.
 - Several routes can be on the map at once. Drawing a route with a name that is already there replaces it.
 - A route can have a colour; without one it gets the next of six fixed colours. A route with a label shows it at its first point on the large map.
-- When you walk near a route, the part you already travelled is drawn dimmer, and the metres left to its end show under the minimap (`Route to Plains: 1240 m left`). With several routes it shows the one you are closest to.
+- When you walk near a route, the part you already travelled is drawn dimmer, and the metres left to its end show under the minimap (`Route to Plains: 1240 m left`; in Spanish: `Route to Plains: faltan 1240 m`). With several routes it shows the one you are closest to.
 - Routes are not pins and are not saved. They stay until cleared or until you leave the world.
 
 ## Install

@@ -71,7 +71,8 @@ internal static class RouteProgress
             }
         }
 
-        var text = nearest == null ? "" : (nearest.Label ?? nearest.Name) + ": " + Mathf.RoundToInt(left) + " m left";
+        var text = nearest == null ? "" : (nearest.Label ?? nearest.Name) + ": " +
+            Lang.T(Mathf.RoundToInt(left) + " m left", "faltan " + Mathf.RoundToInt(left) + " m");
         if (text != Text)
         {
             Text = text;
