@@ -3,9 +3,11 @@
 # Runs local only: the build needs Valheim's assemblies from your Steam install.
 # The version comes from Version in Plugin.cs and is copied into manifest.json.
 set -euo pipefail
+
+command -v zip >/dev/null || { echo "error: zip is required" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 
-VERSION="$(grep -oP 'const string Version = "\K[^"]+' src/RouteLines/Plugin.cs)"
+VERSION="$(sed -n 's/.*const string Version = "\([^"]*\)".*/\1/p' src/RouteLines/Plugin.cs | head -1)"
 [[ -n "$VERSION" ]] || { echo "error: no Version in Plugin.cs" >&2; exit 1; }
 echo "Packaging RouteLines $VERSION"
 
