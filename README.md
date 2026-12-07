@@ -1,17 +1,8 @@
 # RouteLines
 
-Valheim mod that draws route lines on your map: the large map and the minimap. A route is a named list of points, drawn as a line through them in order, so another mod or tool can show you a sea or land route to follow instead of a single pin.
+Draws routes as lines on the big map and the minimap, so you can follow a sea or land route instead of guessing between pins.
 
-It adds nothing by itself. Routes come from other mods through its API, for example the `draw_route` tool of [ValheimMCP](https://github.com/rkmax/valheim-mcp).
-
-## Install
-
-You need [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/). Only your game needs it, nothing to install on the server.
-
-Download `RouteLines-<version>.zip` from [Releases](../../releases), then:
-
-- **r2modman / Thunderstore Mod Manager:** Settings > Import local mod, pick the zip.
-- **Manual:** copy `plugins/RouteLines.dll` from the zip into `BepInEx/plugins` of your Valheim folder.
+On its own it draws nothing: another mod sends it the routes, for example the `draw_route` tool of [ValheimMCP](https://github.com/rkmax/valheim-mcp).
 
 ## What it does
 
@@ -20,7 +11,11 @@ Download `RouteLines-<version>.zip` from [Releases](../../releases), then:
 - Several routes can be on the map at once. Drawing a route with a name that is already there replaces it.
 - A route can have a colour; without one it gets the next of six fixed colours. A route with a label shows it at its first point on the large map.
 - When you walk near a route, the part you already travelled is drawn dimmer, and the metres left to its end show under the minimap (`Route to Plains: 1240 m left`). With several routes it shows the one you are closest to.
-- Routes are not pins: they are not saved with your character and the map's pin tools don't see them. They stay until cleared or until you leave the world.
+- Routes are not pins and are not saved. They stay until cleared or until you leave the world.
+
+## Install
+
+Only you need it, nothing on the server. Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/). Put `RouteLines.dll` in `BepInEx/plugins`.
 
 ## Configuration
 
@@ -32,7 +27,7 @@ File: `BepInEx/config/rkmax.routelines.cfg`. Default value in parentheses.
 - `ShowProgress` (true): dim the travelled part and show the metres left.
 - `MaxDistance` (60): progress counts only while you are this close to the route line, in meters.
 
-## API
+## For mod authors
 
 `RouteLines.RouteApi` only uses .NET types, so a mod can call it by reflection and still load when RouteLines is not installed. Find it through `BepInEx.Bootstrap.Chainloader.PluginInfos["rkmax.routelines"]`. Call it on the main thread.
 
@@ -41,37 +36,19 @@ File: `BepInEx/config/rkmax.routelines.cfg`. Default value in parentheses.
 - `string[] ClearAll()`: removes every route and returns their names.
 - `List<Dictionary<string, object>> List()`: the routes in drawing order, with `name`, `color` (`#RRGGBBAA`), `label`, `points`, `length` (meters), `startX`, `startZ`, `endX`, `endZ`.
 
-## Limits
+A route with thousands of points on screen at once can hit Unity's mesh size limit; the rest is not drawn and the log says so.
 
-- A route with thousands of points on screen at once can hit Unity's mesh size limit; the segments past it are not drawn and the log says so.
-- Routes are lost when you leave the world or the game closes.
-
-## Development
-
-Build and copy the DLL to your game (close the game first):
+## Build
 
 ```sh
-dotnet build src/RouteLines -c Release -p:Deploy=true
+dotnet build src/RouteLines -c Release -p:Deploy=true   # close the game first
+dotnet test tests/RouteLines.Tests
+./scripts/package.sh                                     # release zip in dist/
 ```
-
-It copies `RouteLines.dll` to `BepInEx/plugins` of the default Steam install, pass `-p:ValheimDir=...` for other path.
-
-Unit tests for the line math: `dotnet test tests/RouteLines.Tests`.
-
-### Release
-
-Releases are built local because the build needs Valheim's assemblies. The version is `Version` in `src/RouteLines/Plugin.cs`. Bump it, add a `CHANGELOG.md` entry, then:
-
-```sh
-./scripts/package.sh                      # -> dist/RouteLines-<version>.zip
-gh release create v<version> dist/RouteLines-<version>.zip --generate-notes
-```
-
-`scripts/build_icon.py` draws `package/thunderstore/icon.png`.
 
 ## Credits
 
-Original mod. Written from scratch against Valheim's own code; not based on or inspired by another mod.
+Original mod: made from scratch, not based on or inspired by any other mod.
 
 ## License
 
